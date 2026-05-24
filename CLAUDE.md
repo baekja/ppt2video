@@ -41,12 +41,15 @@ uv venv --python 3.11 .venv && uv pip install --python .venv -e .
 
 4단계 파이프라인을 `__main__.py`가 조율한다:
 
-1. **pptx_export.py** — `export_pptx_to_pdf`(osascript로 PowerPoint 구동, save as PDF) → `pdf_to_pngs`(PyMuPDF, `--dpi`) → `export_pptx_to_images`
-2. **script_parser.py** — `parse_script(sep)`(한 줄 `---` 분할, 빈 블록=무음) + `validate_counts`(슬라이드 수 1:1 검증, 불일치 시 누락 슬라이드 안내)
-3. **marp_builder.py** — `build_marp(images, notes)`: 슬라이드별 `![bg fit](절대경로)` + 대본 `<!-- -->` note. note 안의 `-->`는 이스케이프.
-4. **__main__.py** — argparse CLI + `doctor`. `~/deck2video/.venv/bin/python -m deck2video gen.md --format marp ...`를 subprocess로 호출(무수정).
+1. **pptx_export.py** — `export_pptx_to_pdf`(백엔드 위임) → `pdf_to_pngs`(PyMuPDF, `--dpi`) → `export_pptx_to_images`(PNG 리스트 + 사용 백엔드명 반환)
+2. **backends/** — PPT→PDF 플랫폼 추상화. `select_backend(name, soffice)`가 OS+설치로 자동 결정:
+   - `applescript.py`(macOS+PowerPoint), `win_com.py`(Windows+PowerPoint COM), `libreoffice.py`(크로스플랫폼 `soffice --headless`)
+   - auto 우선순위: mac→applescript→libreoffice, win→com→libreoffice, linux→libreoffice
+3. **script_parser.py** — `parse_script(sep)`(한 줄 `---` 분할, 빈 블록=무음) + `validate_counts`
+4. **marp_builder.py** — `build_marp(images, notes)`: 슬라이드별 `![bg fit](절대경로)` + 대본 `<!-- -->` note(안의 `-->` 이스케이프)
+5. **__main__.py** — argparse CLI + `doctor`. deck2video를 subprocess로 호출(무수정).
 
-deck2video 호출은 자체 venv(`DECK2VIDEO_PY`)로 한다. Chatterbox/torch는 거기 설치돼 있다.
+**경로 분리**: deck2video 위치 = `--deck2video-dir` > `DECK2VIDEO_DIR` env > `~/deck2video`(`resolve_deck2video_dir`). venv python은 OS별 자동 탐색(`find_deck2video_python`: posix `bin/python`, Windows `Scripts/python.exe`). device 기본 `auto`. Chatterbox/torch는 deck2video venv에 설치(검증 조합은 `~/deck2video/requirements-lock.txt`).
 
 ## 규칙·관례
 

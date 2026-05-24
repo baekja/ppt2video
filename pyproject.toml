@@ -10,6 +10,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+# Windows에서 PowerPoint COM 백엔드를 쓰려면: pip install "ppt2video[windows]"
+windows = ["pywin32>=305; sys_platform == 'win32'"]
 
 [project.scripts]
 ppt2video = "ppt2video.__main__:main"

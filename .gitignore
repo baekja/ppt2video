@@ -2,8 +2,8 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-demo/_build/
-demo/_imgtest/
+demo/_*/
 demo/*.mp4
 demo/*.pdf
-demo/run_demo.log
+demo/run_*.log
+.DS_Store

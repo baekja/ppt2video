@@ -1,0 +1,12 @@
+iniconfig==2.3.0
+lxml==6.1.1
+packaging==26.2
+pillow==12.2.0
+pluggy==1.6.0
+-e file:///Users/baekjw/ppt2video
+pygments==2.20.0
+pymupdf==1.27.2.3
+pytest==9.0.3
+python-pptx==1.0.2
+typing-extensions==4.15.0
+xlsxwriter==3.2.9
